@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07071a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Church ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────────────────── */
+:root{
+  --bg:     #07071a;
+  --bg1:    #0e0e28;
+  --bg2:    #151535;
+  --bg3:    #1d1d42;
+  --line:   rgba(255,255,255,0.07);
+  --line2:  rgba(255,255,255,0.12);
+  --muted:  #5c5c8a;
+  --dim:    #8888b8;
+  --text:   #d8d8f0;
+  --bright: #f0f0ff;
+
+  /* Igreja customiza apenas estas */
+  --P:      #e8374f;        /* primary */
+  --Pr:     232,55,79;      /* primary rgb */
+  --S:      #00d4aa;        /* success / verde */
+
+  --gold:   #f5a623;
+  --purple: #7c5cfc;
+  --danger: #ff4060;
+
+  --sw: 220px;   /* sidebar width */
+  --th: 54px;    /* topbar height */
+  --r:  10px;    /* border-radius base */
+
+  --ff-head: 'Orbitron', sans-serif;
+  --ff-body: 'Exo 2', sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--ff-body);
+  font-size:14px;
+  line-height:1.55;
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px}
+
+/* ─────────────────────────────────────────────────────
+   GRID ANIMADO DE FUNDO
+───────────────────────────────────────────────────── */
+body::before{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(var(--Pr),.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(var(--Pr),.03) 1px,transparent 1px);
+  background-size:48px 48px;
+  animation:gridScroll 30s linear infinite;
+}
+@keyframes gridScroll{to{background-position:48px 48px}}
+
+/* ─────────────────────────────────────────────────────
+   LOGIN SCREEN
+───────────────────────────────────────────────────── */
+#loginScreen{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;overflow-y:auto;
+  background:var(--bg);
+}
+
+.lcard{
+  width:100%;max-width:400px;
+  background:var(--bg1);
+  border:1px solid var(--line2);
+  border-radius:20px;
+  overflow:hidden;
+  animation:floatUp .5s ease;
+  position:relative;
+  box-shadow:0 0 80px rgba(var(--Pr),.08);
+}
+
+.lcard::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--P),transparent);
+}
+
+.lhead{
+  padding:32px 28px 24px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+}
+
+.llogo{
+  width:72px;height:72px;border-radius:50%;
+  border:2px solid var(--P);
+  background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;margin:0 auto 14px;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(var(--Pr),.3);
+}
+.llogo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+.lname{
+  font-family:var(--ff-head);
+  font-size:17px;font-weight:700;
+  color:var(--bright);
+  letter-spacing:.5px;
+  margin-bottom:3px;
+}
+.ltag{
+  font-size:9px;color:var(--P);
+  text-transform:uppercase;letter-spacing:2.5px;
+  font-family:var(--ff-head);
+}
+
+.lbody{padding:24px 28px 28px}
+
+/* form fields reutilizáveis */
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-size:10px;font-family:var(--ff-head);
+  color:var(--muted);text-transform:uppercase;
+  letter-spacing:1.5px;margin-bottom:6px;
+}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--bg2);
+  border:1px solid var(--line2);
+  border-radius:8px;
+  padding:11px 14px;
+  color:var(--bright);font-size:13px;
+  font-family:var(--ff-body);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--P);
+  box-shadow:0 0 0 3px rgba(var(--Pr),.12);
+}
+.field select option{background:var(--bg2)}
+.field textarea{resize:vertical;min-height:70px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;border:none;
+  transition:all .18s;white-space:nowrap;
+  font-family:var(--ff-body);letter-spacing:.2px;
+}
+.btn-P{background:var(--P);color:#fff}
+.btn-P:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-P:active{transform:translateY(0)}
+.btn-ghost{background:transparent;border:1px solid var(--line2);color:var(--dim)}
+.btn-ghost:hover{border-color:var(--P);color:var(--P)}
+.btn-danger{background:rgba(255,64,96,.12);border:1px solid rgba(255,64,96,.25);color:var(--danger)}
+.btn-danger:hover{background:rgba(255,64,96,.2)}
+.btn-ok{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.25);color:var(--S)}
+.btn-ok:hover{background:rgba(0,212,170,.18)}
+.btn-full{width:100%}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{padding:6px;width:30px;height:30px;border-radius:7px}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+.lerr{
+  font-size:11px;color:var(--danger);text-align:center;
+  min-height:16px;margin-top:8px;font-family:var(--ff-head);
+  letter-spacing:.5px;
+}
+
+.llink{
+  text-align:center;margin-top:14px;
+  font-size:12px;color:var(--muted);
+}
+.llink a{color:var(--dim);cursor:pointer}
+.llink a:hover{color:var(--P)}
+
+/* steps */
+.step{display:none}
+.step.on{display:block}
+
+/* ─────────────────────────────────────────────────────
+   APP
+───────────────────────────────────────────────────── */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:var(--sw);
+  background:var(--bg1);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:200;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.sidebar::after{
+  content:'';
+  position:absolute;top:0;right:0;width:1px;height:100%;
+  background:linear-gradient(180deg,transparent,rgba(var(--Pr),.3),transparent);
+}
+
+.sb-top{
+  padding:16px 14px 14px;
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+}
+.church-id{
+  display:flex;align-items:center;gap:10px;
+}
+.church-logo{
+  width:38px;height:38px;border-radius:9px;
+  background:var(--bg2);
+  border:1.5px solid rgba(var(--Pr),.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;overflow:hidden;flex-shrink:0;
+  box-shadow:0 0 14px rgba(var(--Pr),.2);
+}
+.church-logo img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.church-name{
+  font-family:var(--ff-head);font-size:11px;font-weight:700;
+  color:var(--bright);line-height:1.2;letter-spacing:.3px;
+}
+.church-sub{
+  font-size:8px;color:var(--P);
+  text-transform:uppercase;letter-spacing:2px;
+  font-family:var(--ff-head);margin-top:2px;
+}
+
+.sb-nav{flex:1;overflow-y:auto;padding:10px 0}
+
+.nav-sec{
+  padding:10px 16px 3px;
+  font-size:8px;font-family:var(--ff-head);
+  color:var(--bg3);text-transform:uppercase;letter-spacing:2.5px;
+}
+.nitem{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 16px;cursor:pointer;
+  color:var(--muted);font-size:12.5px;
+  border-left:2px solid transparent;
+  transition:all .15s;user-select:none;
+}
+.nitem:hover{color:var(--text);background:rgba(var(--Pr),.04)}
+.nitem.on{
+  color:var(--bright);background:rgba(var(--Pr),.08);
+  border-left-color:var(--P);
+}
+.nitem.on svg{filter:drop-shadow(0 0 5px rgba(var(--Pr),.6))}
+.nitem svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8}
+.nitem.red{color:rgba(255,64,96,.6)}
+.nitem.red:hover{color:var(--danger);background:rgba(255,64,96,.04)}
+
+.sb-foot{
+  border-top:1px solid var(--line);
+  padding:12px 14px;flex-shrink:0;
+}
+.user-chip{display:flex;align-items:center;gap:9px}
+.user-av{
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(var(--Pr),.15);
+  border:1.5px solid rgba(var(--Pr),.3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-head);font-size:11px;font-weight:700;
+  color:var(--P);flex-shrink:0;
+}
+.uname{font-size:11px;font-weight:600;color:var(--text)}
+.urole{font-size:9px;color:var(--muted);font-family:var(--ff-head);letter-spacing:.5px}
+
+/* TOPBAR */
+.topbar{
+  position:fixed;top:0;left:var(--sw);right:0;height:var(--th);
+  background:rgba(7,7,26,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;z-index:100;
+  transition:left .3s;
+}
+.topbar::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(var(--Pr),.3),transparent);
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.menubtn{
+  display:none;background:none;border:none;
+  color:var(--dim);cursor:pointer;padding:5px;
+  border-radius:7px;
+}
+.ptitle{
+  font-family:var(--ff-head);
+  font-size:13px;font-weight:700;
+  color:var(--bright);letter-spacing:.5px;
+}
+.tb-right{display:flex;align-items:center;gap:8px}
+
+/* MAIN */
+.main{margin-left:var(--sw);padding-top:var(--th);min-height:100vh}
+.content{padding:18px;max-width:1400px}
+
+/* sidebar overlay */
+.sb-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.65);z-index:199;
+}
+
+/* ─────────────────────────────────────────────────────
+   STAT CARDS
+───────────────────────────────────────────────────── */
+.sgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:12px;margin-bottom:18px;
+}
+.scard{
+  background:var(--bg1);
+  border:1px solid var(--line);
+  border-radius:14px;padding:18px;
+  position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s;
+}
+.scard:hover{transform:translateY(-2px)}
+.scard::after{
+  content:'';position:absolute;
+  top:-30px;right:-30px;
+  width:90px;height:90px;border-radius:50%;
+  opacity:.12;
+}
+.sc-r{border-color:rgba(var(--Pr),.2)}
+.sc-r::after{background:var(--P)}
+.sc-r:hover{border-color:rgba(var(--Pr),.4)}
+.sc-g{border-color:rgba(0,212,170,.2)}
+.sc-g::after{background:var(--S)}
+.sc-g:hover{border-color:rgba(0,212,170,.4)}
+.sc-p{border-color:rgba(124,92,252,.2)}
+.sc-p::after{background:var(--purple)}
+.sc-p:hover{border-color:rgba(124,92,252,.4)}
+.sc-o{border-color:rgba(245,166,35,.2)}
+.sc-o::after{background:var(--gold)}
+.sc-o:hover{border-color:rgba(245,166,35,.4)}
+
+.sc-icon{font-size:22px;margin-bottom:10px;display:block}
+.sc-val{
+  font-family:var(--ff-head);font-size:24px;font-weight:900;
+  color:var(--bright);line-height:1;margin-bottom:4px;
+}
+.sc-lbl{
+  font-size:9px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;
+  font-family:var(--ff-head);
+}
+
+/* ─────────────────────────────────────────────────────
+   CARD
+───────────────────────────────────────────────────── */
+.card{
+  background:var(--bg1);border:1px solid var(--line);
+  border-radius:14px;padding:18px;margin-bottom:14px;
+}
+.chead{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;flex-wrap:wrap;gap:8px;
+}
+.ctitle{
+  font-family:var(--ff-head);font-size:12px;font-weight:700;
+  color:var(--bright);display:flex;align-items:center;gap:8px;
+  letter-spacing:.3px;text-transform:uppercase;
+}
+
+/* ─────────────────────────────────────────────────────
+   TABLE
+───────────────────────────────────────────────────── */
+.twrap{overflow-x:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{
+  background:var(--bg2);padding:9px 12px;
+  text-align:left;white-space:nowrap;
+  font-family:var(--ff-head);font-size:8px;font-weight:500;
+  text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);
+  border-bottom:1px solid var(--line);
+}
+tbody td{
+  padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.03);
+  white-space:nowrap;
+}
+tbody tr:hover td{background:rgba(255,255,255,.015)}
+tbody tr:last-child td{border-bottom:none}
+.td-a{font-weight:600;color:var(--bright)}
+.td-b{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* badges */
+.badge{
+  display:inline-flex;align-items:center;
+  padding:2px 9px;border-radius:20px;
+  font-size:9px;font-family:var(--ff-head);
+  font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+}
+.bg-g{background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.2)}
+.bg-r{background:rgba(255,64,96,.1);color:#ff4060;border:1px solid rgba(255,64,96,.2)}
+.bg-p{background:rgba(124,92,252,.1);color:#7c5cfc;border:1px solid rgba(124,92,252,.2)}
+.bg-o{background:rgba(245,166,35,.1);color:#f5a623;border:1px solid rgba(245,166,35,.2)}
+.bg-d{background:rgba(92,92,138,.1);color:#5c5c8a;border:1px solid rgba(92,92,138,.2)}
+
+/* search */
+.sbar{
+  display:flex;align-items:center;gap:7px;
+  background:var(--bg2);border:1px solid var(--line);
+  border-radius:7px;padding:7px 11px;
+  flex:1;max-width:260px;
+}
+.sbar svg{width:13px;height:13px;color:var(--muted);flex-shrink:0}
+.sbar input{
+  background:none;border:none;color:var(--text);
+  font-size:12px;outline:none;flex:1;font-family:var(--ff-body);min-width:0;
+}
+.sbar input::placeholder{color:var(--muted)}
+
+/* ─────────────────────────────────────────────────────
+   MODAL — bottom sheet mobile, dialog desktop
+───────────────────────────────────────────────────── */
+.mov{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.75);z-index:900;
+  display:none;align-items:flex-end;justify-content:center;
+  padding:0;
+}
+@media(min-width:600px){.mov{align-items:center;padding:16px}}
+
+.mdl{
+  background:var(--bg1);
+  border:1px solid var(--line2);
+  border-radius:20px 20px 0 0;
+  width:100%;max-width:560px;max-height:92vh;
+  overflow-y:auto;
+  animation:slideUp .3s cubic-bezier(.4,0,.2,1);
+}
+@media(min-width:600px){
+  .mdl{border-radius:18px;animation:floatUp .3s ease}
+}
+
+.mhandle{
+  display:block;width:36px;height:4px;
+  background:var(--bg3);border-radius:2px;
+  margin:10px auto 0;
+}
+@media(min-width:600px){.mhandle{display:none}}
+
+.mhead{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:var(--bg1);z-index:1;
+}
+.mtitle{
+  font-family:var(--ff-head);font-size:13px;font-weight:700;
+  color:var(--bright);letter-spacing:.3px;
+}
+.mbody{padding:18px 22px}
+.mfoot{
+  padding:12px 22px;border-top:1px solid var(--line);
+  display:flex;gap:8px;justify-content:flex-end;
+  position:sticky;bottom:0;background:var(--bg1);
+}
+
+/* ─────────────────────────────────────────────────────
+   ITEMS GRID
+───────────────────────────────────────────────────── */
+.igrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:12px;
+}
+.icard{
+  background:var(--bg1);border:1px solid var(--line);
+  border-radius:14px;padding:16px;
+  transition:all .2s;cursor:pointer;
+}
+.icard:hover{
+  border-color:rgba(var(--Pr),.35);
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(var(--Pr),.07);
+}
+
+/* progress bar */
+.pbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;border-radius:2px;background:var(--P);transition:width .8s ease}
+
+/* fin row */
+.frow{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+.frow:last-child{border-bottom:none}
+
+/* avatar */
+.av{
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(var(--Pr),.12);
+  border:1px solid rgba(var(--Pr),.2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-head);font-size:11px;font-weight:700;
+  color:var(--P);flex-shrink:0;
+}
+
+/* ─────────────────────────────────────────────────────
+   LOADING / EMPTY
+───────────────────────────────────────────────────── */
+.loading{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:60px 20px;gap:14px;
+  color:var(--muted);
+}
+.spin{
+  width:34px;height:34px;
+  border:2px solid var(--bg3);
+  border-top-color:var(--P);
+  border-radius:50%;
+  animation:rotate .7s linear infinite;
+}
+.empty-st{text-align:center;padding:48px 20px}
+.empty-st .ei{font-size:38px;opacity:.3;margin-bottom:10px}
+.empty-st h3{font-size:14px;color:var(--dim);margin-bottom:5px}
+.empty-st p{font-size:12px;color:var(--muted)}
+
+/* ─────────────────────────────────────────────────────
+   TOAST
+───────────────────────────────────────────────────── */
+#toastBox{
+  position:fixed;bottom:18px;right:14px;z-index:9999;
+  display:flex;flex-direction:column;gap:7px;
+  max-width:calc(100vw - 28px);
+}
+.toast{
+  background:var(--bg2);border:1px solid var(--line2);
+  border-radius:10px;padding:11px 15px;font-size:12.5px;
+  display:flex;align-items:center;gap:8px;
+  animation:floatUp .3s ease;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);
+  max-width:300px;
+}
+.toast.ok{border-left:3px solid var(--S)}
+.toast.err{border-left:3px solid var(--danger)}
+.toast.info{border-left:3px solid var(--purple)}
+
+/* ─────────────────────────────────────────────────────
+   MASTER — id chip
+───────────────────────────────────────────────────── */
+.idchip{
+  font-family:var(--ff-head);font-size:10px;font-weight:700;
+  background:rgba(var(--Pr),.08);
+  border:1px solid rgba(var(--Pr),.18);
+  color:var(--P);padding:2px 8px;border-radius:5px;
+  letter-spacing:1.5px;
+}
+
+/* ─────────────────────────────────────────────────────
+   KEYFRAMES
+───────────────────────────────────────────────────── */
+@keyframes floatUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes rotate{to{transform:rotate(360deg)}}
+
+/* ─────────────────────────────────────────────────────
+   MOBILE
+───────────────────────────────────────────────────── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 40px rgba(0,0,0,.6)}
+  .sb-overlay.show{display:block}
+  .topbar{left:0 !important}
+  .main{margin-left:0 !important}
+  .menubtn{display:flex !important}
+  .sgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .content{padding:12px}
+  .card{padding:13px}
+  .field-row{grid-template-columns:1fr}
+  .igrid{grid-template-columns:1fr 1fr}
+  .twrap{margin:0 -13px;border-radius:0}
+}
+@media(max-width:400px){
+  .igrid{grid-template-columns:1fr}
+  .sgrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     LOGIN
+═══════════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="lcard">
+    <div class="lhead">
+      <div class="llogo" id="lLogo">✝</div>
+      <div class="lname" id="lName">Church ERP</div>
+      <div class="ltag" id="lTag">Sistema de Gestão</div>
+    </div>
+    <div class="lbody">
+
+      <!-- Step 1: ID da Igreja -->
+      <div class="step on" id="s1">
+        <div class="field">
+          <label>ID da Igreja</label>
+          <input id="inp_id" placeholder="Ex: AB12CD34" maxlength="10"
+            style="text-transform:uppercase;letter-spacing:2px;font-family:var(--ff-head);font-size:15px;"
+            oninput="this.value=this.value.toUpperCase()"
+            onkeypress="if(event.key==='Enter')goStep2()">
+        </div>
+        <button class="btn btn-P btn-full" onclick="goStep2()">Continuar →</button>
+        <div class="llink"><a onclick="showMaster()">Acesso master ↗</a></div>
+      </div>
+
+      <!-- Step 2: Login da Igreja -->
+      <div class="step" id="s2">
+        <div class="field">
+          <label>E-mail do Admin</label>
+          <input id="inp_email" type="email" placeholder="admin@suaigreja.com">
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input id="inp_pass" type="password" placeholder="••••••••"
+            onkeypress="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="btn btn-P btn-full" onclick="doLogin()">Entrar →</button>
+        <div class="llink"><a onclick="goStep1()">← Outra igreja</a></div>
+      </div>
+
+      <!-- Step Master -->
+      <div class="step" id="sMaster">
+        <div class="field">
+          <label>Login Master</label>
+          <input id="inp_mLogin" placeholder="MichaelM">
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input id="inp_mPass" type="password" placeholder="••••••••"
+            onkeypress="if(event.key==='Enter')doMaster()">
+        </div>
+        <button class="btn btn-P btn-full" onclick="doMaster()">Acesso Master →</button>
+        <div class="llink"><a onclick="goStep1()">← Voltar</a></div>
+      </div>
+
+      <div class="lerr" id="lErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     APP
+═══════════════════════════════════════════════════ -->
+<div id="app">
+  <div class="sb-overlay" id="sbOv" onclick="closeSb()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="church-id">
+        <div class="church-logo" id="sbLogo">✝</div>
+        <div>
+          <div class="church-name" id="sbName">Igreja</div>
+          <div class="church-sub">ERP System</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-nav" id="sbNav"></div>
+    <div class="sb-foot">
+      <div class="user-chip">
+        <div class="user-av" id="uAv">M</div>
+        <div>
+          <div class="uname" id="uName">Admin</div>
+          <div class="urole" id="uRole">Administrador</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="menubtn" onclick="toggleSb()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <span class="ptitle" id="pageTitle">DASHBOARD</span>
+    </div>
+    <div class="tb-right" id="tbRight"></div>
+  </div>
+
+  <main class="main">
+    <div class="content" id="pg">
+      <div class="loading"><div class="spin"></div></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="mov" id="mov" onclick="if(event.target===this)closeMdl()">
+  <div class="mdl">
+    <div class="mhandle"></div>
+    <div class="mhead">
+      <span class="mtitle" id="mTitle"></span>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeMdl()">✕</button>
+    </div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mfoot" id="mFoot"></div>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+// ╔══════════════════════════════════════════════════════╗
+// ║  ⚠️  COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT      ║
+// ║  Exemplo:                                             ║
+// ║  const GAS = 'https://script.google.com/macros/s/   ║
+// ║               AKfycb.../exec'                        ║
+// ╚══════════════════════════════════════════════════════╝
+const GAS = 'https://script.google.com/macros/s/AKfycbyLbOx_X5_NwWyJXGaeCzk6MSlB5tkfNNo9QsRnCcZjENY9bb8nPj_DmL3Y1b1B3K2PlQ/exec';
+
+// ────────────────────────────────────────
+// ESTADO
+// ────────────────────────────────────────
+const S = {
+  role:null, church:null, user:null, page:null,
+  gasOk: GAS !== 'COLE_AQUI_A_URL_DO_GOOGLE_APPS_SCRIPT'
+};
+
+// ────────────────────────────────────────
+// API — chama o GAS ou retorna demo
+// ────────────────────────────────────────
+async function api(params) {
+  if (!S.gasOk) return demo(params);
+  try {
+    const url = new URL(GAS);
+    Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+    const r = await fetch(url.toString());
+    const d = await r.json();
+    return d;
+  } catch(e) {
+    console.warn('GAS GET error:', e);
+    return { ok:false, msg:'Erro de conexão' };
+  }
+}
+
+async function apiPost(body) {
+  if (!S.gasOk) {
+    // Demo: simula sucesso
+    return demoPost(body);
+  }
+  try {
+    const r = await fetch(GAS, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    return await r.json();
+  } catch(e) {
+    console.warn('GAS POST error:', e);
+    return { ok:false, msg:'Erro de conexão' };
+  }
+}
+
+// ────────────────────────────────────────
+// DADOS DEMO (quando GAS não configurado)
+// ────────────────────────────────────────
+const DEMO_IGREJAS = [
+  { ID:'IGREJA01', Nome:'Igreja Filhos do Rei', Admin_Nome:'Pr. André Lima', Admin_Email:'admin@filhosdorei.com', Admin_Senha:'123456', Logo_URL:'', Cor_Primaria:'#e8374f', Plano:'Premium', Mensalidade:'399', Validade:'2026-12-31', Status:'Ativo', Sheet_ID:'DEMO' },
+  { ID:'IGREJA02', Nome:'Igreja Renovação', Admin_Nome:'Pr. Cláudia Santos', Admin_Email:'admin@renovacao.com', Admin_Senha:'123456', Logo_URL:'', Cor_Primaria:'#7c5cfc', Plano:'Intermediário', Mensalidade:'249', Validade:'2026-06-30', Status:'Ativo', Sheet_ID:'DEMO' },
+  { ID:'IGREJA03', Nome:'Igreja Monte Sinai', Admin_Nome:'Pr. Roberto Cruz', Admin_Email:'admin@sinai.com', Admin_Senha:'123456', Logo_URL:'', Cor_Primaria:'#00a878', Plano:'Básico', Mensalidade:'149', Validade:'2026-03-31', Status:'Inativo', Sheet_ID:'DEMO' },
+];
+
+const MEM = {
+  membros:[
+    {ID:'M001',Nome_Completo:'Ana Paula Ferreira',Email:'ana@email.com',Telefone:'(21)99001-0001',Departamento:'Louvor',Status:'Ativo',Data_Membro:'2020-03-10',Batizado:'Sim',Cidade:'Rio de Janeiro'},
+    {ID:'M002',Nome_Completo:'Carlos Eduardo Silva',Email:'carlos@email.com',Telefone:'(21)98002-0002',Departamento:'Infantil',Status:'Ativo',Data_Membro:'2019-07-22',Batizado:'Sim',Cidade:'Niterói'},
+    {ID:'M003',Nome_Completo:'Fernanda Costa Gomes',Email:'fer@email.com',Telefone:'(21)97003-0003',Departamento:'Jovens',Status:'Inativo',Data_Membro:'2022-01-05',Batizado:'Não',Cidade:'Rio de Janeiro'},
+  ],
+  financeiro:[
+    {ID:'F001',Data:'2025-05-04',Tipo:'Entrada',Categoria:'Dízimo',Descricao:'Culto Domingo 04/05',Valor:'4800',Forma_Pagamento:'Pix',Status:'Confirmado',Responsavel:'Tesoureiro'},
+    {ID:'F002',Data:'2025-05-11',Tipo:'Entrada',Categoria:'Oferta',Descricao:'Culto Domingo 11/05',Valor:'1250',Forma_Pagamento:'Dinheiro',Status:'Confirmado',Responsavel:'Tesoureiro'},
+    {ID:'F003',Data:'2025-05-08',Tipo:'Saída',Categoria:'Manutenção',Descricao:'Conta de Energia',Valor:'680',Forma_Pagamento:'Boleto',Status:'Pago',Responsavel:'Adm'},
+    {ID:'F004',Data:'2025-05-15',Tipo:'Saída',Categoria:'Missões',Descricao:'Apoio Campo Norte',Valor:'800',Forma_Pagamento:'Transferência',Status:'Pago',Responsavel:'Pastor'},
+  ],
+  departamentos:[
+    {ID:'D001',Nome:'Louvor e Adoração',Descricao:'Ministério de música',Lider_Nome:'Ana Paula',Reuniao_Dia:'Sábado',Reuniao_Hora:'15:00',Local:'Sala Principal',Status:'Ativo'},
+    {ID:'D002',Nome:'Ministério Infantil',Descricao:'Crianças 4–12 anos',Lider_Nome:'Carla Mendes',Reuniao_Dia:'Domingo',Reuniao_Hora:'09:00',Local:'Sala Infantil',Status:'Ativo'},
+    {ID:'D003',Nome:'Jovens',Descricao:'Ministério 15–30',Lider_Nome:'Lucas Ferreira',Reuniao_Dia:'Sexta',Reuniao_Hora:'20:00',Local:'Auditório',Status:'Ativo'},
+    {ID:'D004',Nome:'Diaconia',Descricao:'Assistência social',Lider_Nome:'Roberto Lima',Reuniao_Dia:'Quarta',Reuniao_Hora:'19:30',Local:'Sala 3',Status:'Ativo'},
+  ],
+  cursos:[
+    {ID:'C001',Nome:'Fundamentos da Fé',Professor:'Pr. André',Carga_Horaria:'20',Data_Inicio:'2025-06-01',Data_Fim:'2025-07-31',Vagas:'30',Inscritos:'18',Local:'Salão B',Status:'Aberto',Descricao:'Bases da fé cristã'},
+    {ID:'C002',Nome:'Escola de Líderes',Professor:'Pr. Marcos',Carga_Horaria:'40',Data_Inicio:'2025-07-07',Data_Fim:'2025-09-29',Vagas:'20',Inscritos:'12',Local:'Auditório',Status:'Aberto',Descricao:'Formação de liderança'},
+    {ID:'C003',Nome:'Missões Transculturais',Professor:'Mis. Sandra',Carga_Horaria:'60',Data_Inicio:'2025-04-01',Data_Fim:'2025-06-30',Vagas:'25',Inscritos:'25',Local:'Online + Presencial',Status:'Em Andamento',Descricao:'Preparação missionária'},
+  ],
+  discipulado:[
+    {ID:'DC001',Discipulo_Nome:'Pedro Ramos',Discipulador_Nome:'Carlos Eduardo',Data_Inicio:'2025-01-10',Frequencia:'Semanal',Status:'Ativo',Nivel:'Iniciante',Progresso:'35'},
+    {ID:'DC002',Discipulo_Nome:'Gabriela Santos',Discipulador_Nome:'Ana Paula',Data_Inicio:'2025-02-14',Frequencia:'Quinzenal',Status:'Ativo',Nivel:'Intermediário',Progresso:'62'},
+    {ID:'DC003',Discipulo_Nome:'Thiago Alves',Discipulador_Nome:'Pr. André',Data_Inicio:'2024-08-01',Frequencia:'Semanal',Status:'Concluído',Nivel:'Avançado',Progresso:'100'},
+  ],
+  eventos:[
+    {ID:'EV001',Nome:'Congresso de Missões 2025',Descricao:'Evento anual',Data_Inicio:'2025-08-15',Hora_Inicio:'19:00',Local:'Templo Principal',Responsavel:'Pr. André',Vagas:'500',Inscricoes:'0',Tipo:'Conferência',Status:'Planejado'},
+    {ID:'EV002',Nome:'Retiro de Casais',Descricao:'Retiro para casais',Data_Inicio:'2025-07-04',Hora_Inicio:'17:00',Local:'Sítio Recanto Verde',Responsavel:'Pr. Marcos',Vagas:'40',Inscricoes:'32',Tipo:'Retiro',Status:'Inscrições Abertas'},
+  ],
+  visitantes:[
+    {ID:'V001',Nome:'Beatriz Moraes',Telefone:'(21)96000-0001',Data_Visita:'2025-05-11',Como_Conheceu:'Instagram',Interesse:'Sim',Status_Follow:'Pendente',Responsavel:'Ana Paula'},
+    {ID:'V002',Nome:'Rafael Teixeira',Telefone:'(21)95000-0002',Data_Visita:'2025-05-04',Como_Conheceu:'Amigo',Interesse:'Talvez',Status_Follow:'Contatado',Responsavel:'Carlos'},
+  ],
+};
+
+function getDemo(aba) {
+  return JSON.parse(JSON.stringify(MEM[aba] || [])).filter(r=>r.Status!=='DELETADO');
+}
+
+function demo(p) {
+  switch(p.action) {
+    case 'masterLogin':
+      return { ok: p.login==='MichaelM' && p.senha==='Sjm051019@', role:'master', msg:'Credenciais inválidas' };
+    case 'churchLogin': {
+      const ig = DEMO_IGREJAS.find(i=>i.ID===p.churchId);
+      if (!ig) return { ok:false, msg:'Igreja não encontrada' };
+      if (ig.Status !== 'Ativo') return { ok:false, msg:'Igreja suspensa' };
+      if (ig.Admin_Email===p.email && ig.Admin_Senha===p.senha) {
+        const c = {...ig}; delete c.Admin_Senha;
+        return { ok:true, role:'admin', igreja:c };
+      }
+      return { ok:false, msg:'E-mail ou senha incorretos' };
+    }
+    case 'getIgrejas': return { ok:true, data: DEMO_IGREJAS };
+    case 'getDashboard': {
+      const mes=new Date().getMonth(), ano=new Date().getFullYear();
+      let ent=0, sai=0;
+      getDemo('financeiro').forEach(f=>{
+        const d=new Date(f.Data);
+        if(d.getMonth()===mes&&d.getFullYear()===ano){
+          if(f.Tipo==='Entrada') ent+=parseFloat(f.Valor)||0;
+          else sai+=parseFloat(f.Valor)||0;
+        }
+      });
+      return { ok:true, ativos:getDemo('membros').filter(m=>m.Status==='Ativo').length, entrada:ent, saida:sai, saldo:ent-sai,
+        cursos:getDemo('cursos').length, depts:getDemo('departamentos').length,
+        disc:getDemo('discipulado').filter(d=>d.Status==='Ativo').length,
+        vis:getDemo('visitantes').filter(v=>v.Status_Follow==='Pendente').length };
+    }
+    case 'getMembros':     return { ok:true, data:getDemo('membros') };
+    case 'getFinanceiro':  return { ok:true, data:getDemo('financeiro') };
+    case 'getDepartamentos': return { ok:true, data:getDemo('departamentos') };
+    case 'getCursos':      return { ok:true, data:getDemo('cursos') };
+    case 'getDiscipulado': return { ok:true, data:getDemo('discipulado') };
+    case 'getEventos':     return { ok:true, data:getDemo('eventos') };
+    case 'getVisitantes':  return { ok:true, data:getDemo('visitantes') };
+    default: return { ok:false, msg:'Demo: ação desconhecida' };
+  }
+}
+
+function demoPost(d) {
+  const aba = d.aba;
+  if (d.action === 'addRegistro' && aba) {
+    const id = gid();
+    d.record.ID = id;
+    MEM[aba] = MEM[aba] || [];
+    MEM[aba].push(d.record);
+    return { ok:true, id };
+  }
+  if (d.action === 'editarRegistro' && aba) {
+    const arr = MEM[aba]||[];
+    const idx = arr.findIndex(r=>r.ID===d.id);
+    if(idx>=0) Object.assign(arr[idx], d.record);
+    return { ok:true };
+  }
+  if (d.action === 'deletarRegistro' && aba) {
+    const arr = MEM[aba]||[];
+    const idx = arr.findIndex(r=>r.ID===d.id);
+    if(idx>=0) arr[idx].Status='DELETADO';
+    return { ok:true };
+  }
+  if (d.action === 'criarIgreja') {
+    const id = gid(8);
+    DEMO_IGREJAS.push({...d, ID:id, Status:'Ativo', Sheet_ID:'DEMO'});
+    return { ok:true, id, sheetId:'DEMO' };
+  }
+  if (d.action === 'editarIgreja') {
+    const idx = DEMO_IGREJAS.findIndex(i=>i.ID===d.id);
+    if(idx>=0) Object.assign(DEMO_IGREJAS[idx], d);
+    return { ok:true };
+  }
+  if (d.action === 'toggleIgreja') {
+    const idx = DEMO_IGREJAS.findIndex(i=>i.ID===d.id);
+    if(idx>=0) DEMO_IGREJAS[idx].Status = d.status;
+    return { ok:true };
+  }
+  return { ok:true };
+}
+
+// ────────────────────────────────────────
+// AUTH / LOGIN
+// ────────────────────────────────────────
+function goStep1() { showStep('s1'); }
+function goStep2() {
+  const id = $('inp_id').value.trim().toUpperCase();
+  if (!id) { setErr('Digite o ID da Igreja'); return; }
+  S.churchId = id;
+  showStep('s2');
+}
+function showMaster() { showStep('sMaster'); }
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(e=>e.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  setErr('');
+}
+function setErr(m) { $('lErr').textContent = m; }
+
+async function doLogin() {
+  const email = $('inp_email').value.trim();
+  const senha = $('inp_pass').value;
+  if (!email || !senha) { setErr('Preencha todos os campos'); return; }
+  setErr('Verificando...');
+  const r = await api({ action:'churchLogin', churchId:S.churchId, email, senha });
+  if (r.ok) {
+    S.role = 'admin';
+    S.church = r.igreja;
+    S.user = { nome: r.igreja.Admin_Nome, email };
+    applyTheme(r.igreja.Cor_Primaria);
+    enterApp();
+  } else { setErr(r.msg || 'Credenciais inválidas'); }
+}
+
+async function doMaster() {
+  const login = $('inp_mLogin').value.trim();
+  const senha = $('inp_mPass').value;
+  if (!login || !senha) { setErr('Preencha todos os campos'); return; }
+  setErr('Verificando...');
+  const r = await api({ action:'masterLogin', login, senha });
+  if (r.ok) {
+    S.role = 'master';
+    S.church = { Nome:'Painel Master', Cor_Primaria:'#e8374f' };
+    S.user = { nome:'MichaelM', email:'master' };
+    applyTheme('#e8374f');
+    enterApp();
+  } else { setErr(r.msg || 'Acesso negado'); }
+}
+
+function applyTheme(cor) {
+  if (!cor) return;
+  document.documentElement.style.setProperty('--P', cor);
+  const m = cor.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+  if (m) document.documentElement.style.setProperty('--Pr', `${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)}`);
+}
+
+function enterApp() {
+  $('loginScreen').style.display = 'none';
+  $('app').style.display = '';
+
+  const ig = S.church;
+  if (ig?.Logo_URL) {
+    $('lLogo').innerHTML = $('sbLogo').innerHTML = `<img src="${ig.Logo_URL}" alt="">`;
+  }
+  $('sbName').textContent = ig?.Nome || 'Igreja';
+  $('uAv').textContent = (S.user?.nome||'M')[0].toUpperCase();
+  $('uName').textContent = S.user?.nome || 'Admin';
+  $('uRole').textContent = S.role==='master' ? 'MASTER ADMIN' : 'ADMINISTRADOR';
+
+  buildNav();
+  navigate(S.role==='master' ? 'mDash' : 'dash');
+}
+
+function logout() {
+  S.role=null; S.church=null; S.user=null;
+  $('app').style.display='none';
+  $('loginScreen').style.display='flex';
+  goStep1();
+  $('inp_email').value=''; $('inp_pass').value='';
+}
+
+// ────────────────────────────────────────
+// NAVEGAÇÃO
+// ────────────────────────────────────────
+const icoSVG = {
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  uplus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M1 12h2M21 12h2M12 1v2M12 21v2"/>',
+  church: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+};
+
+function ico(k) { return `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">${icoSVG[k]||''}</svg>`; }
+
+const MENUS = {
+  admin: [
+    {page:'dash', label:'Dashboard', icon:'grid'},
+    null,
+    {sec:'MEMBROS'},
+    {page:'membros', label:'Membros', icon:'users'},
+    {page:'visitantes', label:'Visitantes', icon:'uplus'},
+    null,
+    {sec:'ORGANIZAÇÃO'},
+    {page:'departamentos', label:'Departamentos', icon:'home'},
+    {page:'eventos', label:'Eventos', icon:'cal'},
+    null,
+    {sec:'CRESCIMENTO'},
+    {page:'cursos', label:'Cursos', icon:'book'},
+    {page:'discipulado', label:'Discipulado', icon:'clock'},
+    null,
+    {sec:'GESTÃO'},
+    {page:'financeiro', label:'Financeiro', icon:'dollar'},
+    {page:'config', label:'Configurações', icon:'cog'},
+    null,
+    {action:'logout', label:'Sair', icon:'out', cls:'red'},
+  ],
+  master: [
+    {page:'mDash', label:'Dashboard', icon:'grid'},
+    {page:'igrejas', label:'Igrejas', icon:'church'},
+    null,
+    {action:'logout', label:'Sair', icon:'out', cls:'red'},
+  ]
+};
+
+const TITLES = {
+  dash:'DASHBOARD', membros:'MEMBROS', visitantes:'VISITANTES',
+  departamentos:'DEPARTAMENTOS', eventos:'EVENTOS', cursos:'CURSOS',
+  discipulado:'DISCIPULADO', financeiro:'FINANCEIRO', config:'CONFIGURAÇÕES',
+  mDash:'PAINEL MASTER', igrejas:'IGREJAS CLIENTES'
+};
+
+function buildNav() {
+  const menu = MENUS[S.role==='master'?'master':'admin'];
+  $('sbNav').innerHTML = menu.map(item => {
+    if (!item) return '<div style="height:4px;"></div>';
+    if (item.sec) return `<div class="nav-sec">${item.sec}</div>`;
+    const cls = item.cls ? ` ${item.cls}` : '';
+    const act = item.action ? `onclick="${item.action}()"` : `onclick="navigate('${item.page}')"`;
+    return `<div class="nitem${cls}" id="n_${item.page||item.action}" ${act}>${ico(item.icon)}${item.label}</div>`;
+  }).join('');
+}
+
+function navigate(page) {
+  S.page = page;
+  $('pageTitle').textContent = TITLES[page] || page.toUpperCase();
+  document.querySelectorAll('.nitem').forEach(e=>e.classList.remove('on'));
+  const el = $('n_'+page); if(el) el.classList.add('on');
+  $('tbRight').innerHTML = '';
+  closeSb();
+  ({
+    dash, membros, visitantes, departamentos, eventos,
+    cursos, discipulado, financeiro, config,
+    mDash, igrejas
+  }[page] || dash)();
+}
+
+// ────────────────────────────────────────
+// DASHBOARD (admin)
+// ────────────────────────────────────────
+async function dash() {
+  setPg(loading());
+  const sheetId = S.church?.Sheet_ID || '';
+  const r = await api({ action:'getDashboard', sheetId });
+  if (!r.ok) { setPg(errBox(r.msg)); return; }
+
+  setPg(`
+  <div class="sgrid">
+    <div class="scard sc-r"><span class="sc-icon">👥</span><div class="sc-val">${r.ativos}</div><div class="sc-lbl">Membros Ativos</div></div>
+    <div class="scard sc-g"><span class="sc-icon">💰</span><div class="sc-val">R$${brl(r.saldo)}</div><div class="sc-lbl">Saldo do Mês</div></div>
+    <div class="scard sc-p"><span class="sc-icon">📚</span><div class="sc-val">${r.cursos}</div><div class="sc-lbl">Cursos</div></div>
+    <div class="scard sc-o"><span class="sc-icon">🔔</span><div class="sc-val">${r.vis}</div><div class="sc-lbl">Follow-ups</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+    <div class="card">
+      <div class="ctitle" style="margin-bottom:12px;">💵 ${mesNome()}</div>
+      <div class="frow"><span style="color:var(--muted)">Entradas</span><span style="color:var(--S);font-weight:600">+R$${brl(r.entrada)}</span></div>
+      <div class="frow"><span style="color:var(--muted)">Saídas</span><span style="color:var(--danger);font-weight:600">−R$${brl(r.saida)}</span></div>
+      <div class="frow"><strong>Saldo</strong><strong style="color:${r.saldo>=0?'var(--S)':'var(--danger)'}">R$${brl(r.saldo)}</strong></div>
+    </div>
+    <div class="card">
+      <div class="ctitle" style="margin-bottom:12px;">⚡ ACESSO RÁPIDO</div>
+      ${[['Novo Membro','membros'],['Lançamento','financeiro'],['Visitante','visitantes'],['Novo Curso','cursos']].map(([l,p])=>
+        `<button class="btn btn-ghost btn-full" style="justify-content:flex-start;margin-bottom:6px;font-size:11px;" onclick="navigate('${p}')">→ ${l}</button>`
+      ).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="chead"><div class="ctitle">📊 RESUMO</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+      ${[['Departamentos',r.depts,'sc-r'],['Discipulados Ativos',r.disc,'sc-g'],['Visitantes Pendentes',r.vis,'sc-p']].map(([l,v,c])=>`
+        <div class="scard ${c}" style="padding:14px;">
+          <div class="sc-val" style="font-size:22px;">${v}</div>
+          <div class="sc-lbl">${l}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  ${!S.gasOk ? `<div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);border-radius:10px;padding:12px 16px;font-size:12px;color:var(--gold);margin-top:14px;">
+    ⚠️ <strong>MODO DEMO</strong> — Configure a URL do Google Apps Script no topo do arquivo HTML para salvar dados na planilha real.
+  </div>` : ''}`);
+}
+
+// ────────────────────────────────────────
+// MEMBROS
+// ────────────────────────────────────────
+async function membros() {
+  setTopBtn('+ Novo Membro', ()=>mMembro());
+  setPg(loading());
+  const r = await api({ action:'getMembros', sheetId: S.church?.Sheet_ID });
+  if (!r.ok) { setPg(errBox(r.msg)); return; }
+  const data = r.data || [];
+
+  setPg(`
+  <div class="card">
+    <div class="chead">
+      <div class="ctitle">👥 MEMBROS <span class="badge bg-p" style="margin-left:6px;">${data.length}</span></div>
+      <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar..." oninput="filterT(this,'tM')">
+      </div>
+    </div>
+    <div class="twrap">
+      <table id="tM">
+        <thead><tr><th>Nome</th><th>Telefone</th><th>Departamento</th><th>Status</th><th>Desde</th><th></th></tr></thead>
+        <tbody>${data.length ? data.map(m=>`
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:8px;">
+              <div class="av">${m.Nome_Completo[0]||'?'}</div>
+              <div><div class="td-a">${m.Nome_Completo}</div><div class="td-b">${m.Email||'—'}</div></div>
+            </div></td>
+            <td>${m.Telefone||'—'}</td>
+            <td>${m.Departamento||'—'}</td>
+            <td><span class="badge ${m.Status==='Ativo'?'bg-g':'bg-d'}">${m.Status||'?'}</span></td>
+            <td>${dtBR(m.Data_Membro)}</td>
+            <td><div style="display:flex;gap:4px;">
+              <button class="btn btn-ghost btn-sm btn-icon" onclick='mMembro(${JSON.stringify(m).replace(/"/g,"&quot;")})'  title="Editar">✏</button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="rmRegistro('membros','${m.ID}',membros)" title="Remover">✕</button>
+            </div></td>
+          </tr>`).join('') : emptyTr(6,'Nenhum membro cadastrado')}
+        </tbody>
+      </table>
+    </div>
+  </div>`);
+}
+
+function mMembro(m={}) {
+  openMdl(m.ID?'Editar Membro':'Novo Membro', `
+  <div class="field-row">
+    <div class="field"><label>Nome Completo *</label><input id="f_nome" value="${m.Nome_Completo||''}"></div>
+    <div class="field"><label>Data de Nascimento</label><input id="f_nasc" type="date" value="${m.Data_Nascimento||''}"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>E-mail</label><input id="f_email" type="email" value="${m.Email||''}"></div>
+    <div class="field"><label>Telefone</label><input id="f_tel" value="${m.Telefone||''}"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Departamento</label><input id="f_dept" value="${m.Departamento||''}"></div>
+    <div class="field"><label>Cargo</label><input id="f_cargo" value="${m.Cargo||''}"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Cidade</label><input id="f_cidade" value="${m.Cidade||''}"></div>
+    <div class="field"><label>Estado Civil</label>
+      <select id="f_ecivil">${['','Solteiro','Casado','Divorciado','Viúvo'].map(o=>`<option ${m.Estado_Civil===o?'selected':''}>${o}</option>`).join('')}</select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Batizado</label>
+      <select id="f_bat">${['Sim','Não'].map(o=>`<option ${(m.Batizado||'Não')===o?'selected':''}>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Membro desde</label><input id="f_desde" type="date" value="${m.Data_Membro||''}"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Status</label>
+      <select id="f_status">${['Ativo','Inativo','Transferido'].map(o=>`<option ${(m.Status||'Ativo')===o?'selected':''}>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>URL da Foto</label><input id="f_foto" value="${m.Foto_URL||''}" placeholder="https://..."></div>
+  </div>
+  <div class="field"><label>Observações</label><textarea id="f_obs">${m.Observacoes||''}</textarea></div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveMembro('${m.ID||''}')">Salvar</button>`);
+}
+
+async function saveMembro(id) {
+  const nome = gv('f_nome'); if (!nome) { toast('Informe o nome','err'); return; }
+  const rec = {Nome_Completo:nome,Data_Nascimento:gv('f_nasc'),Email:gv('f_email'),Telefone:gv('f_tel'),
+    Departamento:gv('f_dept'),Cargo:gv('f_cargo'),Cidade:gv('f_cidade'),Estado_Civil:gv('f_ecivil'),
+    Batizado:gv('f_bat'),Data_Membro:gv('f_desde'),Status:gv('f_status'),Foto_URL:gv('f_foto'),Observacoes:gv('f_obs')};
+  const body = id
+    ? {action:'editarRegistro', sheetId:S.church?.Sheet_ID, aba:'Membros', id, record:rec}
+    : {action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Membros', record:rec};
+  const r = await apiPost(body);
+  if (r.ok) { closeMdl(); toast('Membro salvo!','ok'); membros(); }
+  else toast(r.msg||'Erro','err');
+}
+
+async function rmRegistro(aba, id, refresh) {
+  if (!confirm('Remover este registro?')) return;
+  const r = await apiPost({action:'deletarRegistro', sheetId:S.church?.Sheet_ID, aba:capitalize(aba), id});
+  if (r.ok) { toast('Removido','info'); refresh(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// FINANCEIRO
+// ────────────────────────────────────────
+async function financeiro() {
+  setTopBtn('+ Lançamento', ()=>mFin());
+  setPg(loading());
+  const r = await api({ action:'getFinanceiro', sheetId:S.church?.Sheet_ID });
+  if (!r.ok) { setPg(errBox(r.msg)); return; }
+  const data = r.data || [];
+  const ent = data.filter(f=>f.Tipo==='Entrada').reduce((a,b)=>a+(parseFloat(b.Valor)||0),0);
+  const sai = data.filter(f=>f.Tipo==='Saída').reduce((a,b)=>a+(parseFloat(b.Valor)||0),0);
+
+  setPg(`
+  <div class="sgrid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="scard sc-g"><span class="sc-icon">📈</span><div class="sc-val">R$${brl(ent)}</div><div class="sc-lbl">Total Entradas</div></div>
+    <div class="scard sc-r"><span class="sc-icon">📉</span><div class="sc-val">R$${brl(sai)}</div><div class="sc-lbl">Total Saídas</div></div>
+    <div class="scard ${ent-sai>=0?'sc-g':'sc-r'}"><span class="sc-icon">⚖️</span><div class="sc-val">R$${brl(ent-sai)}</div><div class="sc-lbl">Saldo Geral</div></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <div class="ctitle">💰 LANÇAMENTOS <span class="badge bg-p" style="margin-left:6px;">${data.length}</span></div>
+      <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar..." oninput="filterT(this,'tF')">
+      </div>
+    </div>
+    <div class="twrap">
+      <table id="tF">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Status</th><th></th></tr></thead>
+        <tbody>${data.length ? data.map(f=>`
+          <tr>
+            <td>${dtBR(f.Data)}</td>
+            <td><span class="badge ${f.Tipo==='Entrada'?'bg-g':'bg-r'}">${f.Tipo}</span></td>
+            <td>${f.Categoria||'—'}</td>
+            <td>${f.Descricao||'—'}</td>
+            <td style="font-weight:600;color:${f.Tipo==='Entrada'?'var(--S)':'var(--danger)'};">${f.Tipo==='Entrada'?'+':'−'}R$${brl(f.Valor)}</td>
+            <td><span class="badge bg-d">${f.Status||'—'}</span></td>
+            <td><button class="btn btn-danger btn-sm btn-icon" onclick="rmRegistro('financeiro','${f.ID}',financeiro)">✕</button></td>
+          </tr>`).join('') : emptyTr(7,'Nenhum lançamento')}
+        </tbody>
+      </table>
+    </div>
+  </div>`);
+}
+
+function mFin() {
+  openMdl('Novo Lançamento',`
+  <div class="field-row">
+    <div class="field"><label>Tipo *</label>
+      <select id="f_tipo"><option>Entrada</option><option>Saída</option></select>
+    </div>
+    <div class="field"><label>Data *</label><input id="f_data" type="date" value="${today()}"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Categoria *</label>
+      <select id="f_cat">${['Dízimo','Oferta','Missões','Evento','Aluguel','Manutenção','Salário','Material','Outros'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Valor R$ *</label><input id="f_valor" type="number" step="0.01" placeholder="0,00"></div>
+  </div>
+  <div class="field"><label>Descrição</label><input id="f_desc"></div>
+  <div class="field-row">
+    <div class="field"><label>Forma de Pagamento</label>
+      <select id="f_fpag">${['Dinheiro','Pix','Transferência','Boleto','Cartão','Cheque'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Status</label>
+      <select id="f_fstatus">${['Confirmado','Pendente','Cancelado'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+  </div>
+  <div class="field"><label>Responsável</label><input id="f_resp"></div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveFin()">Salvar</button>`);
+}
+
+async function saveFin() {
+  if (!gv('f_valor')) { toast('Informe o valor','err'); return; }
+  const r = await apiPost({action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Financeiro', record:{
+    Tipo:gv('f_tipo'),Data:gv('f_data'),Categoria:gv('f_cat'),Valor:gv('f_valor'),
+    Descricao:gv('f_desc'),Forma_Pagamento:gv('f_fpag'),Status:gv('f_fstatus'),Responsavel:gv('f_resp')
+  }});
+  if (r.ok) { closeMdl(); toast('Lançamento salvo!','ok'); financeiro(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// DEPARTAMENTOS
+// ────────────────────────────────────────
+async function departamentos() {
+  setTopBtn('+ Departamento', ()=>mDept());
+  setPg(loading());
+  const r = await api({ action:'getDepartamentos', sheetId:S.church?.Sheet_ID });
+  const data = r.data || [];
+  setPg(`<div class="igrid">${data.length ? data.map(d=>`
+    <div class="icard">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+        <div style="width:42px;height:42px;border-radius:10px;background:rgba(var(--Pr),.1);border:1px solid rgba(var(--Pr),.2);display:flex;align-items:center;justify-content:center;font-size:20px;">🏛</div>
+        <span class="badge ${d.Status==='Ativo'?'bg-g':'bg-d'}">${d.Status||'Ativo'}</span>
+      </div>
+      <div style="font-family:var(--ff-head);font-size:12px;font-weight:700;color:var(--bright);margin-bottom:4px;">${d.Nome}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${d.Descricao||'Sem descrição'}</div>
+      <div style="font-size:10px;color:var(--dim);">👤 ${d.Lider_Nome||'—'}</div>
+      <div style="font-size:10px;color:var(--dim);margin-top:2px;">📅 ${d.Reuniao_Dia||'—'} às ${d.Reuniao_Hora||'—'}</div>
+    </div>`).join('') : `<div style="grid-column:1/-1">${emptyState('🏛','Nenhum departamento')}</div>`}</div>`);
+}
+
+function mDept() {
+  openMdl('Novo Departamento',`
+  <div class="field"><label>Nome *</label><input id="f_nome"></div>
+  <div class="field"><label>Descrição</label><textarea id="f_desc"></textarea></div>
+  <div class="field-row">
+    <div class="field"><label>Líder</label><input id="f_lider"></div>
+    <div class="field"><label>Vice-Líder</label><input id="f_vlider"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Dia da Reunião</label>
+      <select id="f_dia">${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Hora</label><input id="f_hora" type="time"></div>
+  </div>
+  <div class="field"><label>Local</label><input id="f_local"></div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveDept()">Criar</button>`);
+}
+
+async function saveDept() {
+  if (!gv('f_nome')) { toast('Informe o nome','err'); return; }
+  const r = await apiPost({action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Departamentos', record:{
+    Nome:gv('f_nome'),Descricao:gv('f_desc'),Lider_Nome:gv('f_lider'),Vice_Lider:gv('f_vlider'),
+    Reuniao_Dia:gv('f_dia'),Reuniao_Hora:gv('f_hora'),Local:gv('f_local'),Status:'Ativo'
+  }});
+  if (r.ok) { closeMdl(); toast('Departamento criado!','ok'); departamentos(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// CURSOS
+// ────────────────────────────────────────
+async function cursos() {
+  setTopBtn('+ Curso', ()=>mCurso());
+  setPg(loading());
+  const r = await api({ action:'getCursos', sheetId:S.church?.Sheet_ID });
+  const data = r.data || [];
+  setPg(`<div class="igrid">${data.length ? data.map(c=>{
+    const pct = c.Vagas ? Math.min(100,Math.round((parseInt(c.Inscritos)||0)/(parseInt(c.Vagas)||1)*100)) : 0;
+    return `
+    <div class="icard">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+        <span style="font-size:26px;">📚</span>
+        <span class="badge ${c.Status==='Aberto'?'bg-g':c.Status==='Em Andamento'?'bg-o':'bg-d'}">${c.Status}</span>
+      </div>
+      <div style="font-family:var(--ff-head);font-size:12px;font-weight:700;color:var(--bright);margin-bottom:3px;">${c.Nome}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${c.Descricao||''}</div>
+      <div style="font-size:10px;color:var(--dim);">👨‍🏫 ${c.Professor||'—'} · ${c.Carga_Horaria||0}h</div>
+      <div style="font-size:10px;color:var(--dim);margin-top:2px;">📅 Início: ${dtBR(c.Data_Inicio)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:10px;margin-bottom:3px;">
+        <span>Vagas: ${c.Inscritos||0}/${c.Vagas||0}</span><span>${pct}%</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+    </div>`}).join('') : `<div style="grid-column:1/-1">${emptyState('📚','Nenhum curso')}</div>`}</div>`);
+}
+
+function mCurso() {
+  openMdl('Novo Curso',`
+  <div class="field"><label>Nome *</label><input id="f_nome"></div>
+  <div class="field"><label>Descrição</label><textarea id="f_desc"></textarea></div>
+  <div class="field-row">
+    <div class="field"><label>Professor</label><input id="f_prof"></div>
+    <div class="field"><label>Carga Horária (h)</label><input id="f_horas" type="number"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Data Início</label><input id="f_ini" type="date"></div>
+    <div class="field"><label>Data Fim</label><input id="f_fim" type="date"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Vagas</label><input id="f_vagas" type="number"></div>
+    <div class="field"><label>Local</label><input id="f_local"></div>
+  </div>
+  <div class="field"><label>Status</label>
+    <select id="f_status">${['Aberto','Em Andamento','Concluído','Cancelado'].map(o=>`<option>${o}</option>`).join('')}</select>
+  </div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveCurso()">Criar</button>`);
+}
+
+async function saveCurso() {
+  if (!gv('f_nome')) { toast('Informe o nome','err'); return; }
+  const r = await apiPost({action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Cursos', record:{
+    Nome:gv('f_nome'),Descricao:gv('f_desc'),Professor:gv('f_prof'),Carga_Horaria:gv('f_horas'),
+    Data_Inicio:gv('f_ini'),Data_Fim:gv('f_fim'),Vagas:gv('f_vagas'),Inscritos:'0',
+    Local:gv('f_local'),Status:gv('f_status')
+  }});
+  if (r.ok) { closeMdl(); toast('Curso criado!','ok'); cursos(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// DISCIPULADO
+// ────────────────────────────────────────
+async function discipulado() {
+  setTopBtn('+ Discipulado', ()=>mDisc());
+  setPg(loading());
+  const r = await api({ action:'getDiscipulado', sheetId:S.church?.Sheet_ID });
+  const data = r.data || [];
+  setPg(`<div class="igrid">${data.length ? data.map(d=>{
+    const pct = parseInt(d.Progresso)||0;
+    const cor = pct>=100?'var(--S)':pct>50?'var(--gold)':'var(--P)';
+    return `
+    <div class="icard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:var(--bright);">${d.Discipulo_Nome}</div>
+          <div style="font-size:10px;color:var(--muted);">com ${d.Discipulador_Nome}</div>
+        </div>
+        <span class="badge ${d.Status==='Ativo'?'bg-g':d.Status==='Concluído'?'bg-p':'bg-d'}">${d.Status}</span>
+      </div>
+      <div style="font-size:10px;color:var(--dim);margin-bottom:8px;">${d.Nivel||'Iniciante'} · ${d.Frequencia||'Semanal'}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+        <span style="color:var(--muted)">Progresso</span>
+        <span style="font-weight:700;color:${cor}">${pct}%</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%;background:${cor}"></div></div>
+      <div style="font-size:10px;color:var(--dim);margin-top:8px;">📅 Desde ${dtBR(d.Data_Inicio)}</div>
+    </div>`}).join('') : `<div style="grid-column:1/-1">${emptyState('🕐','Nenhum discipulado')}</div>`}</div>`);
+}
+
+function mDisc() {
+  openMdl('Novo Discipulado',`
+  <div class="field-row">
+    <div class="field"><label>Discípulo *</label><input id="f_disc"></div>
+    <div class="field"><label>Discipulador *</label><input id="f_discip"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Data Início</label><input id="f_ini" type="date" value="${today()}"></div>
+    <div class="field"><label>Frequência</label>
+      <select id="f_freq">${['Semanal','Quinzenal','Mensal'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Nível</label>
+      <select id="f_nivel">${['Iniciante','Intermediário','Avançado'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Progresso (%)</label><input id="f_prog" type="number" min="0" max="100" value="0"></div>
+  </div>
+  <div class="field"><label>Observações</label><textarea id="f_obs"></textarea></div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveDisc()">Criar</button>`);
+}
+
+async function saveDisc() {
+  if (!gv('f_disc')) { toast('Informe o discípulo','err'); return; }
+  const r = await apiPost({action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Discipulado', record:{
+    Discipulo_Nome:gv('f_disc'),Discipulador_Nome:gv('f_discip'),Data_Inicio:gv('f_ini'),
+    Frequencia:gv('f_freq'),Nivel:gv('f_nivel'),Progresso:gv('f_prog'),Status:'Ativo',Observacoes:gv('f_obs')
+  }});
+  if (r.ok) { closeMdl(); toast('Discipulado criado!','ok'); discipulado(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// EVENTOS
+// ────────────────────────────────────────
+async function eventos() {
+  setTopBtn('+ Evento', ()=>mEvento());
+  setPg(loading());
+  const r = await api({ action:'getEventos', sheetId:S.church?.Sheet_ID });
+  const data = r.data || [];
+  setPg(`
+  <div class="card">
+    <div class="chead"><div class="ctitle">📅 EVENTOS</div></div>
+    <div class="twrap">
+      <table>
+        <thead><tr><th>Evento</th><th>Data</th><th>Hora</th><th>Local</th><th>Vagas</th><th>Tipo</th><th>Status</th></tr></thead>
+        <tbody>${data.length ? data.map(e=>`
+          <tr>
+            <td><div class="td-a">${e.Nome}</div><div class="td-b">${e.Descricao||''}</div></td>
+            <td>${dtBR(e.Data_Inicio)}</td>
+            <td>${e.Hora_Inicio||'—'}</td>
+            <td>${e.Local||'—'}</td>
+            <td>${e.Inscricoes||0}/${e.Vagas||'∞'}</td>
+            <td><span class="badge bg-p">${e.Tipo||'—'}</span></td>
+            <td><span class="badge ${e.Status==='Planejado'?'bg-o':e.Status==='Concluído'?'bg-d':'bg-g'}">${e.Status||'—'}</span></td>
+          </tr>`).join('') : emptyTr(7,'Nenhum evento')}
+        </tbody>
+      </table>
+    </div>
+  </div>`);
+}
+
+function mEvento() {
+  openMdl('Novo Evento',`
+  <div class="field"><label>Nome *</label><input id="f_nome"></div>
+  <div class="field"><label>Descrição</label><textarea id="f_desc"></textarea></div>
+  <div class="field-row">
+    <div class="field"><label>Data</label><input id="f_data" type="date"></div>
+    <div class="field"><label>Hora</label><input id="f_hora" type="time"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Local</label><input id="f_local"></div>
+    <div class="field"><label>Responsável</label><input id="f_resp"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Vagas</label><input id="f_vagas" type="number"></div>
+    <div class="field"><label>Tipo</label>
+      <select id="f_tipo">${['Culto','Retiro','Conferência','Treinamento','Social','Outro'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+  </div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveEvento()">Criar</button>`);
+}
+
+async function saveEvento() {
+  if (!gv('f_nome')) { toast('Informe o nome','err'); return; }
+  const r = await apiPost({action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Eventos', record:{
+    Nome:gv('f_nome'),Descricao:gv('f_desc'),Data_Inicio:gv('f_data'),Hora_Inicio:gv('f_hora'),
+    Local:gv('f_local'),Responsavel:gv('f_resp'),Vagas:gv('f_vagas'),Inscricoes:'0',Tipo:gv('f_tipo'),Status:'Planejado'
+  }});
+  if (r.ok) { closeMdl(); toast('Evento criado!','ok'); eventos(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// VISITANTES
+// ────────────────────────────────────────
+async function visitantes() {
+  setTopBtn('+ Visitante', ()=>mVisitante());
+  setPg(loading());
+  const r = await api({ action:'getVisitantes', sheetId:S.church?.Sheet_ID });
+  const data = r.data || [];
+  setPg(`
+  <div class="card">
+    <div class="chead">
+      <div class="ctitle">🚪 VISITANTES <span class="badge bg-p" style="margin-left:6px;">${data.length}</span></div>
+      <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Buscar..." oninput="filterT(this,'tV')">
+      </div>
+    </div>
+    <div class="twrap">
+      <table id="tV">
+        <thead><tr><th>Nome</th><th>Telefone</th><th>Data</th><th>Como Conheceu</th><th>Interesse</th><th>Follow-up</th><th>Responsável</th></tr></thead>
+        <tbody>${data.length ? data.map(vis=>`
+          <tr>
+            <td class="td-a">${vis.Nome}</td>
+            <td>${vis.Telefone||'—'}</td>
+            <td>${dtBR(vis.Data_Visita)}</td>
+            <td>${vis.Como_Conheceu||'—'}</td>
+            <td><span class="badge ${vis.Interesse==='Sim'?'bg-g':vis.Interesse==='Talvez'?'bg-o':'bg-d'}">${vis.Interesse||'—'}</span></td>
+            <td><span class="badge ${vis.Status_Follow==='Contatado'?'bg-g':vis.Status_Follow==='Pendente'?'bg-o':'bg-d'}">${vis.Status_Follow||'Pendente'}</span></td>
+            <td>${vis.Responsavel||'—'}</td>
+          </tr>`).join('') : emptyTr(7,'Nenhum visitante')}
+        </tbody>
+      </table>
+    </div>
+  </div>`);
+}
+
+function mVisitante() {
+  openMdl('Novo Visitante',`
+  <div class="field-row">
+    <div class="field"><label>Nome *</label><input id="f_nome"></div>
+    <div class="field"><label>Telefone</label><input id="f_tel"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Data da Visita</label><input id="f_data" type="date" value="${today()}"></div>
+    <div class="field"><label>Como Conheceu?</label>
+      <select id="f_como">${['Amigo','Instagram','Facebook','YouTube','Panfleto','Passando','Outro'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Interesse em Retornar?</label>
+      <select id="f_int">${['Sim','Talvez','Não'].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Indicado Por</label><input id="f_ind"></div>
+  </div>
+  <div class="field"><label>Responsável Follow-up</label><input id="f_resp"></div>
+  <div class="field"><label>Observações</label><textarea id="f_obs"></textarea></div>`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveVisitante()">Salvar</button>`);
+}
+
+async function saveVisitante() {
+  if (!gv('f_nome')) { toast('Informe o nome','err'); return; }
+  const r = await apiPost({action:'addRegistro', sheetId:S.church?.Sheet_ID, aba:'Visitantes', record:{
+    Nome:gv('f_nome'),Telefone:gv('f_tel'),Data_Visita:gv('f_data'),Como_Conheceu:gv('f_como'),
+    Interesse:gv('f_int'),Indicado_Por:gv('f_ind'),Responsavel:gv('f_resp'),Status_Follow:'Pendente',Observacoes:gv('f_obs')
+  }});
+  if (r.ok) { closeMdl(); toast('Visitante registrado!','ok'); visitantes(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// CONFIG
+// ────────────────────────────────────────
+function config() {
+  const ig = S.church || {};
+  $('tbRight').innerHTML = '';
+  setPg(`
+  <div class="card">
+    <div class="ctitle" style="margin-bottom:16px;">⚙️ CONFIGURAÇÕES</div>
+    <div style="border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px;">
+      <div style="font-family:var(--ff-head);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;">IDENTIDADE VISUAL</div>
+      <div class="field-row">
+        <div class="field"><label>Nome da Igreja</label><input id="cfg_nome" value="${ig.Nome||''}"></div>
+        <div class="field"><label>URL do Logo</label><input id="cfg_logo" value="${ig.Logo_URL||''}" placeholder="https://..."></div>
+      </div>
+      <div class="field">
+        <label>Cor Primária</label>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input type="color" id="cfg_cor" value="${ig.Cor_Primaria||'#e8374f'}"
+            style="width:48px;height:40px;border:1px solid var(--line2);border-radius:7px;background:var(--bg2);cursor:pointer;padding:3px;"
+            oninput="applyTheme(this.value)">
+          <span style="font-size:11px;color:var(--dim);font-family:var(--ff-head);">Cor do sistema para esta igreja</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px;">
+      <div style="font-family:var(--ff-head);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;">ADMINISTRADOR</div>
+      <div class="field-row">
+        <div class="field"><label>Nome do Admin</label><input id="cfg_adm" value="${ig.Admin_Nome||''}"></div>
+        <div class="field"><label>E-mail</label><input id="cfg_email" value="${ig.Admin_Email||''}"></div>
+      </div>
+    </div>
+    <div style="border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px;">
+      <div style="font-family:var(--ff-head);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;">CONEXÃO GAS</div>
+      <div class="field">
+        <label>URL do Google Apps Script</label>
+        <input id="cfg_gasurl" value="${GAS.startsWith('COLE')?'':GAS}" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:11px;">
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;">Configure a URL no topo do arquivo HTML (variável GAS) e recarregue a página.</p>
+    </div>
+    <div style="border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px;">
+      <div style="font-family:var(--ff-head);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;">ID DA IGREJA</div>
+      <div style="font-family:var(--ff-head);font-size:20px;font-weight:900;color:var(--P);letter-spacing:4px;">${S.churchId||'MASTER'}</div>
+      <p style="font-size:11px;color:var(--muted);margin-top:4px;">Compartilhe este ID com o administrador para login.</p>
+    </div>
+    <div style="border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px;">
+      <div style="font-family:var(--ff-head);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;">📱 APP MOBILE</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--bg2);border-radius:10px;padding:14px;">
+          <div style="font-family:var(--ff-head);font-size:10px;font-weight:700;margin-bottom:8px;color:var(--bright);">ANDROID · Chrome</div>
+          <ol style="font-size:11px;color:var(--muted);padding-left:16px;line-height:1.9;"><li>Abra no Chrome</li><li>Menu (3 pontos)</li><li>"Adicionar à tela inicial"</li></ol>
+        </div>
+        <div style="background:var(--bg2);border-radius:10px;padding:14px;">
+          <div style="font-family:var(--ff-head);font-size:10px;font-weight:700;margin-bottom:8px;color:var(--bright);">iPhone · Safari</div>
+          <ol style="font-size:11px;color:var(--muted);padding-left:16px;line-height:1.9;"><li>Abra no Safari</li><li>Botão Compartilhar</li><li>"Adicionar à tela de início"</li></ol>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-P" onclick="saveConfig()">💾 Salvar</button>
+    </div>
+  </div>`);
+}
+
+async function saveConfig() {
+  if (S.church) {
+    S.church.Nome = gv('cfg_nome') || S.church.Nome;
+    S.church.Logo_URL = gv('cfg_logo');
+    S.church.Cor_Primaria = gv('cfg_cor');
+    applyTheme(S.church.Cor_Primaria);
+    $('sbName').textContent = S.church.Nome;
+    if (S.church.Logo_URL) {
+      $('sbLogo').innerHTML = `<img src="${S.church.Logo_URL}" alt="">`;
+    }
+    if (S.church.Sheet_ID && S.church.Sheet_ID !== 'DEMO') {
+      await apiPost({action:'salvarConfig', sheetId:S.church.Sheet_ID, config:{
+        nome_igreja:S.church.Nome, logo_url:S.church.Logo_URL, cor_primaria:S.church.Cor_Primaria
+      }});
+    }
+  }
+  toast('Configurações salvas!','ok');
+}
+
+// ────────────────────────────────────────
+// MASTER DASHBOARD
+// ────────────────────────────────────────
+async function mDash() {
+  $('tbRight').innerHTML = `<button class="btn btn-P btn-sm" onclick="navigate('igrejas')">+ Nova Igreja</button>`;
+  setPg(loading());
+  const r = await api({ action:'getIgrejas' });
+  const list = r.data || [];
+  const ativas = list.filter(i=>i.Status==='Ativo').length;
+  const mrr = list.reduce((a,b)=>a+(parseFloat(b.Mensalidade)||0),0);
+
+  setPg(`
+  <div class="sgrid">
+    <div class="scard sc-r"><span class="sc-icon">🏛</span><div class="sc-val">${list.length}</div><div class="sc-lbl">Total Igrejas</div></div>
+    <div class="scard sc-g"><span class="sc-icon">✅</span><div class="sc-val">${ativas}</div><div class="sc-lbl">Ativas</div></div>
+    <div class="scard sc-p"><span class="sc-icon">💰</span><div class="sc-val">R$${brl(mrr)}</div><div class="sc-lbl">MRR</div></div>
+    <div class="scard sc-o"><span class="sc-icon">📊</span><div class="sc-val">R$${brl(mrr*12)}</div><div class="sc-lbl">ARR Projetado</div></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <div class="ctitle">🏛 IGREJAS CLIENTES</div>
+      <button class="btn btn-P btn-sm" onclick="navigate('igrejas')">+ Nova</button>
+    </div>
+    <div class="twrap">
+      <table>
+        <thead><tr><th>ID</th><th>Igreja</th><th>Admin</th><th>Plano</th><th>Mensalidade</th><th>Validade</th><th>Status</th></tr></thead>
+        <tbody>${list.length ? list.map(ig=>`
+          <tr>
+            <td><span class="idchip">${ig.ID}</span></td>
+            <td class="td-a">${ig.Nome}</td>
+            <td><div class="td-b">${ig.Admin_Nome}</div><div class="td-b">${ig.Admin_Email}</div></td>
+            <td><span class="badge bg-p">${ig.Plano||'Básico'}</span></td>
+            <td style="color:var(--S);font-weight:600;">R$${brl(ig.Mensalidade)}</td>
+            <td>${ig.Validade||'—'}</td>
+            <td><span class="badge ${ig.Status==='Ativo'?'bg-g':'bg-r'}">${ig.Status}</span></td>
+          </tr>`).join('') : emptyTr(7,'Nenhuma igreja cadastrada')}
+        </tbody>
+      </table>
+    </div>
+  </div>`);
+}
+
+// ────────────────────────────────────────
+// IGREJAS (master)
+// ────────────────────────────────────────
+async function igrejas() {
+  setTopBtn('+ Nova Igreja', ()=>mIgreja());
+  setPg(loading());
+  const r = await api({ action:'getIgrejas' });
+  const list = r.data || [];
+
+  setPg(`<div class="igrid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${
+    list.length ? list.map(ig=>`
+    <div class="icard">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+        <div style="width:44px;height:44px;border-radius:11px;background:rgba(var(--Pr),.1);border:1px solid rgba(var(--Pr),.2);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;">
+          ${ig.Logo_URL?`<img src="${ig.Logo_URL}" style="width:100%;height:100%;object-fit:cover;border-radius:9px;">` :'✝'}
+        </div>
+        <span class="badge ${ig.Status==='Ativo'?'bg-g':'bg-r'}">${ig.Status}</span>
+      </div>
+      <div style="font-family:var(--ff-head);font-size:12px;font-weight:700;color:var(--bright);margin-bottom:3px;">${ig.Nome}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">👤 ${ig.Admin_Nome}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span class="idchip">${ig.ID}</span>
+        <span style="font-size:12px;font-weight:700;color:var(--S);">R$${brl(ig.Mensalidade)}/mês</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;font-size:11px;" onclick='mIgreja(${JSON.stringify(ig).replace(/"/g,"&quot;")})'>✏ Editar</button>
+        <button class="btn ${ig.Status==='Ativo'?'btn-danger':'btn-ok'} btn-sm" style="flex:1;font-size:11px;"
+          onclick="toggleChurch('${ig.ID}','${ig.Status==='Ativo'?'Inativo':'Ativo'}','${ig.Nome.replace(/'/g,"\\'")}')">
+          ${ig.Status==='Ativo'?'⏸ Suspender':'▶ Ativar'}
+        </button>
+      </div>
+    </div>`).join('') : `<div style="grid-column:1/-1">${emptyState('🏛','Nenhuma igreja')}</div>`
+  }</div>`);
+}
+
+function mIgreja(ig={}) {
+  openMdl(ig.ID?'Editar Igreja':'Nova Igreja',`
+  <div class="field"><label>Nome da Igreja *</label><input id="fi_nome" value="${ig.Nome||''}"></div>
+  <div class="field-row">
+    <div class="field"><label>Nome do Admin *</label><input id="fi_adm" value="${ig.Admin_Nome||''}"></div>
+    <div class="field"><label>E-mail Admin *</label><input id="fi_email" type="email" value="${ig.Admin_Email||''}"></div>
+  </div>
+  <div class="field"><label>Senha do Admin *${ig.ID?' (deixe vazio para manter)':''}</label>
+    <input id="fi_pass" type="password" placeholder="••••••••">
+  </div>
+  <div class="field"><label>URL do Logo</label><input id="fi_logo" value="${ig.Logo_URL||''}" placeholder="https://..."></div>
+  <div class="field-row">
+    <div class="field"><label>Cor Primária</label>
+      <input type="color" id="fi_cor" value="${ig.Cor_Primaria||'#e8374f'}"
+        style="width:100%;height:40px;border:1px solid var(--line2);border-radius:7px;background:var(--bg2);cursor:pointer;padding:3px;">
+    </div>
+    <div class="field"><label>Plano</label>
+      <select id="fi_plano">${['Básico','Intermediário','Premium'].map(o=>`<option ${ig.Plano===o?'selected':''}>${o}</option>`).join('')}</select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Mensalidade R$ *</label><input id="fi_mens" type="number" value="${ig.Mensalidade||'149'}"></div>
+    <div class="field"><label>Validade</label><input id="fi_val" type="date" value="${ig.Validade||''}"></div>
+  </div>
+  ${ig.ID ? `
+  <div style="background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.15);border-radius:10px;padding:12px 14px;margin-top:4px;">
+    <div style="font-family:var(--ff-head);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;">ID DE ACESSO</div>
+    <div style="font-family:var(--ff-head);font-size:18px;font-weight:900;color:var(--S);letter-spacing:3px;margin-top:3px;">${ig.ID}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:3px;">Compartilhe com o admin da igreja</div>
+  </div>` : ''}`,
+  `<button class="btn btn-ghost" onclick="closeMdl()">Cancelar</button>
+   <button class="btn btn-P" onclick="saveIgreja('${ig.ID||''}')">Salvar</button>`);
+}
+
+async function saveIgreja(id) {
+  const nome=gv('fi_nome'), email=gv('fi_email');
+  if (!nome||!email) { toast('Preencha os campos obrigatórios','err'); return; }
+  const pass=gv('fi_pass');
+  if (!id && !pass) { toast('Defina uma senha para o admin','err'); return; }
+
+  const d = {
+    nome, adminNome:gv('fi_adm'), adminEmail:email,
+    logoUrl:gv('fi_logo'), corPrimaria:gv('fi_cor'),
+    plano:gv('fi_plano'), mensalidade:gv('fi_mens'), validade:gv('fi_val')
+  };
+  if (pass) d.adminSenha = pass;
+
+  if (id) {
+    d.action='editarIgreja'; d.id=id;
+    const r = await apiPost(d);
+    if (r.ok) { closeMdl(); toast('Igreja atualizada!','ok'); igrejas(); }
+    else toast(r.msg||'Erro','err');
+  } else {
+    d.action='criarIgreja';
+    toast('Criando igreja e planilha...','info');
+    const r = await apiPost(d);
+    if (r.ok) {
+      closeMdl();
+      toast(`Igreja criada! ID: ${r.id}`,'ok');
+      setTimeout(()=>alert(`✅ Igreja "${nome}" criada!\n\nID de Acesso: ${r.id}\n\nCompartilhe este ID com o administrador da igreja.`),400);
+      igrejas();
+    } else toast(r.msg||'Erro','err');
+  }
+}
+
+async function toggleChurch(id, status, nome) {
+  if (!confirm(`${status==='Inativo'?'Suspender':'Ativar'} a igreja "${nome}"?`)) return;
+  const r = await apiPost({action:'toggleIgreja', id, status});
+  if (r.ok) { toast(`Igreja ${status==='Inativo'?'suspensa':'ativada'}!`,'info'); igrejas(); }
+  else toast(r.msg||'Erro','err');
+}
+
+// ────────────────────────────────────────
+// UTILS
+// ────────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function gv(id) { const e=$(`${id}`); return e?e.value:''; }
+function setPg(h) { $('pg').innerHTML=h; }
+function setTopBtn(label, fn) {
+  $('tbRight').innerHTML=`<button class="btn btn-P btn-sm" id="topBtn">${label}</button>`;
+  $('topBtn').onclick=fn;
+}
+function openMdl(title, body, foot='') {
+  $('mTitle').textContent=title;
+  $('mBody').innerHTML=body;
+  $('mFoot').innerHTML=foot||`<button class="btn btn-ghost" onclick="closeMdl()">Fechar</button>`;
+  $('mov').style.display='flex';
+  setTimeout(()=>{const i=$('mov').querySelector('input:not([type=color]):not([type=date]):not([type=time]):not([type=number])');if(i)i.focus();},80);
+}
+function closeMdl() { $('mov').style.display='none'; }
+function toast(msg,type='info') {
+  const c=$('toastBox'), el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.textContent=msg;
+  c.appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+function filterT(inp, tid) {
+  const q=inp.value.toLowerCase();
+  document.querySelectorAll(`#${tid} tbody tr`).forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+function loading() { return '<div class="loading"><div class="spin"></div></div>'; }
+function errBox(m) { return `<div style="padding:40px;text-align:center;color:var(--danger);font-family:var(--ff-head);font-size:12px;">${m||'Erro ao carregar'}</div>`; }
+function emptyTr(cols,msg) { return `<tr><td colspan="${cols}" style="text-align:center;padding:36px;color:var(--muted);font-family:var(--ff-head);font-size:10px;text-transform:uppercase;letter-spacing:1px;">${msg}</td></tr>`; }
+function emptyState(icon,txt) { return `<div class="empty-st"><div class="ei">${icon}</div><h3>${txt}</h3></div>`; }
+function brl(v) { return (parseFloat(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function dtBR(d) { if(!d||d==='—')return'—'; try{return new Date(d+'T12:00:00').toLocaleDateString('pt-BR');}catch{return d;} }
+function today() { return new Date().toISOString().split('T')[0]; }
+function mesNome() { return new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); }
+function capitalize(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
+function gid(n=8) {
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:n},()=>c[Math.floor(Math.random()*c.length)]).join('');
+}
+function toggleSb() { $('sidebar').classList.toggle('open'); $('sbOv').classList.toggle('show'); }
+function closeSb() { $('sidebar').classList.remove('open'); $('sbOv').classList.remove('show'); }
+</script>
+</body>
+</html>
