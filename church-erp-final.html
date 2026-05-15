@@ -80,6 +80,9 @@ body::before{
   padding:16px;overflow-y:auto;
   background:var(--bg);
 }
+#loginScreen.oculto{display:none !important;}
+#app{display:block;}
+#app.oculto{display:none !important;}
 
 .lcard{
   width:100%;max-width:400px;
@@ -197,7 +200,7 @@ body::before{
 /* ─────────────────────────────────────────────────────
    APP
 ───────────────────────────────────────────────────── */
-#app{display:none;min-height:100vh;position:relative;z-index:1}
+#app{min-height:100vh;position:relative;z-index:1}
 
 /* SIDEBAR */
 .sidebar{
@@ -661,7 +664,7 @@ tbody tr:last-child td{border-bottom:none}
 <!-- ══════════════════════════════════════════════════
      APP
 ═══════════════════════════════════════════════════ -->
-<div id="app">
+<div id="app" class="oculto">
   <div class="sb-overlay" id="sbOv" onclick="closeSb()"></div>
 
   <nav class="sidebar" id="sidebar">
@@ -739,7 +742,7 @@ const GAS = 'https://script.google.com/macros/s/AKfycbyLbOx_X5_NwWyJXGaeCzk6MSlB
 // ────────────────────────────────────────
 const S = {
   role:null, church:null, user:null, page:null,
-  gasOk: GAS !== 'COLE_AQUI_A_URL_DO_GOOGLE_APPS_SCRIPT'
+  gasOk: GAS !== 'https://script.google.com/macros/s/AKfycbyLbOx_X5_NwWyJXGaeCzk6MSlB5tkfNNo9QsRnCcZjENY9bb8nPj_DmL3Y1b1B3K2PlQ/exec'
 };
 
 // ────────────────────────────────────────
@@ -830,8 +833,10 @@ function getDemo(aba) {
 
 function demo(p) {
   switch(p.action) {
-    case 'masterLogin':
-      return { ok: p.login==='MichaelM' && p.senha==='Sjm051019@', role:'master', msg:'Credenciais inválidas' };
+    case 'masterLogin': {
+      const okLogin = p.login==='MichaelM' && p.senha==='Sjm051019@';
+      return { ok: okLogin, role:'master', msg: okLogin ? '' : 'Credenciais inválidas' };
+    }
     case 'churchLogin': {
       const ig = DEMO_IGREJAS.find(i=>i.ID===p.churchId);
       if (!ig) return { ok:false, msg:'Igreja não encontrada' };
@@ -946,14 +951,25 @@ async function doMaster() {
   const senha = $('inp_mPass').value;
   if (!login || !senha) { setErr('Preencha todos os campos'); return; }
   setErr('Verificando...');
-  const r = await api({ action:'masterLogin', login, senha });
+
+  let r;
+  if (!S.gasOk) {
+    // Modo demo — verifica direto
+    const ok = (login === 'MichaelM' && senha === 'Sjm051019@');
+    r = { ok, msg: ok ? '' : 'Credenciais master inválidas' };
+  } else {
+    r = await api({ action:'masterLogin', login, senha });
+  }
+
   if (r.ok) {
     S.role = 'master';
     S.church = { Nome:'Painel Master', Cor_Primaria:'#e8374f' };
     S.user = { nome:'MichaelM', email:'master' };
     applyTheme('#e8374f');
     enterApp();
-  } else { setErr(r.msg || 'Acesso negado'); }
+  } else {
+    setErr(r.msg || 'Acesso negado');
+  }
 }
 
 function applyTheme(cor) {
@@ -964,8 +980,8 @@ function applyTheme(cor) {
 }
 
 function enterApp() {
-  $('loginScreen').style.display = 'none';
-  $('app').style.display = '';
+  $('loginScreen').classList.add('oculto');
+  $('app').classList.remove('oculto');
 
   const ig = S.church;
   if (ig?.Logo_URL) {
@@ -982,10 +998,11 @@ function enterApp() {
 
 function logout() {
   S.role=null; S.church=null; S.user=null;
-  $('app').style.display='none';
-  $('loginScreen').style.display='flex';
+  $('app').classList.add('oculto');
+  $('loginScreen').classList.remove('oculto');
   goStep1();
   $('inp_email').value=''; $('inp_pass').value='';
+  $('inp_mLogin').value=''; $('inp_mPass').value='';
 }
 
 // ────────────────────────────────────────
